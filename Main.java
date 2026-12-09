@@ -3,4 +3,3 @@ public class Main {
         // Write your banking system exercise here.
     }
 }
-winw
