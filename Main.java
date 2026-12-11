@@ -1,5 +1,18 @@
 public class Main {
     public static void main(String[] args) {
+        BankAccount firstAccount = new BankAccount();
+        firstAccount.accountNumber = "1001";
+        firstAccount.accountType = "Checking";
+        firstAccount.balanceInCents = 100000;
+
+        BankAccount secondAccount = new BankAccount();
+        secondAccount.accountNumber = "1002";
+        secondAccount.accountType = "Savings";
+        secondAccount.balanceInCents = 50000;
+
+        System.out.println(firstAccount.accountNumber);
+        System.out.println(secondAccount.accountNumber);
+
         //1. Customer information:
         String customerName = "Govinda";
         String accountNumber = "1001";
@@ -9,7 +22,7 @@ public class Main {
     displayWelcome();
 
     // 3. Display account information
-    displayAccount(customerName, accountNumber, accountType);
+    displayAccount(customerName, accountNumber, firstAccount.accountType);
 
     // 4. Display initial balance
     displayBalance(balanceInCents);
