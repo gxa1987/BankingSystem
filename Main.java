@@ -1,29 +1,42 @@
 public class Main {
     public static void main(String[] args) {
+        // Simulate two customers whose identities are already known.
+        Customer firstPerson = new Customer("First person");
+        Customer secondPerson = new Customer("Second person");
+
         BankAccount firstPersonAccount =
-                new BankAccount("1001", "Checking", 100000);
+                new BankAccount(firstPerson, "1001", "Checking", 100000);
 
         BankAccount secondPersonAccount =
-                new BankAccount("1002", "Savings", 50000);
+                new BankAccount(secondPerson, "1002", "Savings", 50000);
 
         displayWelcome();
-        displayAccount("First person", firstPersonAccount.getAccountNumber(),
+        displayAccount(firstPerson.getName(), firstPersonAccount.getAccountNumber(),
                 firstPersonAccount.getAccountType());
         displayBalance(firstPersonAccount.getBalanceInCents());
 
         // Deposit $100 into the first person's account.
-        firstPersonAccount.deposit(10000);
-        System.out.println("After depositing $100:");
+        boolean deposited = firstPersonAccount.deposit(10000);
+        System.out.println(deposited ? "$100 deposit successful" : "$100 deposit rejected");
         displayBalance(firstPersonAccount.getBalanceInCents());
 
         // Withdraw $200 from the first person's account.
-        firstPersonAccount.withdraw(20000);
-        System.out.println("After withdrawing $200:");
+        boolean withdrawn = firstPersonAccount.withdraw(firstPerson, 20000);
+        System.out.println(withdrawn ? "$200 withdrawal successful" : "$200 withdrawal rejected");
+        displayBalance(firstPersonAccount.getBalanceInCents());
+
+        // A rejected withdrawal leaves the balance unchanged.
+        boolean extraWithdrawal = firstPersonAccount.withdraw(firstPerson, 100000);
+        System.out.println(extraWithdrawal ? "$1000 withdrawal successful" : "$1000 withdrawal rejected");
         displayBalance(firstPersonAccount.getBalanceInCents());
 
         System.out.println();
-        displayAccount("Second person", secondPersonAccount.getAccountNumber(),
+        displayAccount(secondPerson.getName(), secondPersonAccount.getAccountNumber(),
                 secondPersonAccount.getAccountType());
+        displayBalance(secondPersonAccount.getBalanceInCents());
+        boolean allowed = secondPersonAccount.withdraw(firstPerson, 10_000);
+        System.out.println("First person withdrawing $100 from account 1002: "
+                + (allowed ? "approved" : "denied"));
         displayBalance(secondPersonAccount.getBalanceInCents());
         displayFooter();
     }
