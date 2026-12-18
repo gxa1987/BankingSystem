@@ -1,43 +1,31 @@
 public class Main {
     public static void main(String[] args) {
-        BankAccount firstAccount = new BankAccount();
-        firstAccount.accountNumber = "1001";
-        firstAccount.accountType = "Checking";
-        firstAccount.balanceInCents = 100000;
+        BankAccount firstPersonAccount =
+                new BankAccount("1001", "Checking", 100000);
 
-        BankAccount secondAccount = new BankAccount();
-        secondAccount.accountNumber = "1002";
-        secondAccount.accountType = "Savings";
-        secondAccount.balanceInCents = 50000;
+        BankAccount secondPersonAccount =
+                new BankAccount("1002", "Savings", 50000);
 
-        System.out.println(firstAccount.accountNumber);
-        System.out.println(secondAccount.accountNumber);
+        displayWelcome();
+        displayAccount("First person", firstPersonAccount.getAccountNumber(),
+                firstPersonAccount.getAccountType());
+        displayBalance(firstPersonAccount.getBalanceInCents());
 
-        //1. Customer information:
-        String customerName = "Govinda";
-        String accountNumber = "1001";
-        long balanceInCents = 100000;
+        // Deposit $100 into the first person's account.
+        firstPersonAccount.deposit(10000);
+        System.out.println("After depositing $100:");
+        displayBalance(firstPersonAccount.getBalanceInCents());
 
-        // 2. Display welcome message
-    displayWelcome();
+        // Withdraw $200 from the first person's account.
+        firstPersonAccount.withdraw(20000);
+        System.out.println("After withdrawing $200:");
+        displayBalance(firstPersonAccount.getBalanceInCents());
 
-    // 3. Display account information
-    displayAccount(customerName, accountNumber, firstAccount.accountType);
-
-    // 4. Display initial balance
-    displayBalance(balanceInCents);
-
-    // 5. Deposit $100
-    balanceInCents = deposit(balanceInCents, 10000);
-
-    // 6. Withdraw $200
-    balanceInCents = withdraw(balanceInCents, 20000);
-
-    // 7. Display updated balance
-    displayBalance(balanceInCents);
-
-    // 8. Display closing message
-    displayFooter();
+        System.out.println();
+        displayAccount("Second person", secondPersonAccount.getAccountNumber(),
+                secondPersonAccount.getAccountType());
+        displayBalance(secondPersonAccount.getBalanceInCents());
+        displayFooter();
     }
 
 
@@ -62,13 +50,6 @@ public class Main {
         System.out.printf("Available Balance: $%d.%02d%n",
                 balance / 100, balance % 100);
     }
-    public static long deposit(long balance, long amount) {
-    return balance + amount;
-}
-
-public static long withdraw(long balance, long amount) {
-    return balance - amount;
-}
 
     // Method 4: Closing line
     public static void displayFooter() {
