@@ -5,10 +5,10 @@ public class Main {
         Customer secondPerson = new Customer("Second person");
 
         BankAccount firstPersonAccount =
-                new BankAccount(firstPerson, "1001", "Checking", 100000);
+                new CheckingAccount(firstPerson, "1001", 100000);
 
         BankAccount secondPersonAccount =
-                new BankAccount(secondPerson, "1002", "Savings", 50000);
+                new SavingsAccount(secondPerson, "1002", 50000);
 
         displayWelcome();
         displayAccount(firstPerson.getName(), firstPersonAccount.getAccountNumber(),
@@ -38,6 +38,14 @@ public class Main {
         System.out.println("First person withdrawing $100 from account 1002: "
                 + (allowed ? "approved" : "denied"));
         displayBalance(secondPersonAccount.getBalanceInCents());
+        BankAccount business = new BusinessAccount(firstPerson, "1003", 1_000_000);
+        System.out.println("\nEstimated annual interest at current balances");
+        BankAccount[] accounts = {firstPersonAccount, secondPersonAccount, business};
+        for (BankAccount account : accounts) {
+            long interest = account.calculateInterestInCents();
+            System.out.printf("%s (%s): $%d.%02d%n", account.getAccountType(),
+                    account.getAccountNumber(), interest / 100, interest % 100);
+        }
         displayFooter();
     }
 

@@ -1,30 +1,24 @@
 import java.time.LocalDate;
 
-public class BankAccount {
+public abstract class BankAccount {
+    protected static final long FEE_THRESHOLD_IN_CENTS = 50_000;
     private final Customer owner;
     private final String accountNumber;
-    private final String accountType;
+
     private long balanceInCents;
     private String accountStatus = "ACTIVE";
     private final long dailyLimitInCents;
     private LocalDate lastWithdrawalDate;
     private long withdrawnTodayInCents;
 
-    public BankAccount(Customer owner, String accountNumber, String accountType, long balanceInCents) {
-        this(owner, accountNumber, accountType, balanceInCents, Long.MAX_VALUE);
-    }
-
-    public BankAccount(Customer owner, String accountNumber, String accountType, long balanceInCents,
-                       long dailyLimitInCents) {
+    protected BankAccount(Customer owner, String accountNumber, long balanceInCents,
+                          long dailyLimitInCents) {
         if (owner == null) {
             throw new IllegalArgumentException("Account owner is required.");
         }
         this.owner = owner;
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new IllegalArgumentException("Account number is required.");
-        }
-        if (accountType == null || accountType.isBlank()) {
-            throw new IllegalArgumentException("Account type is required.");
         }
         if (balanceInCents < 0) {
             throw new IllegalArgumentException("Opening balance cannot be negative.");
@@ -33,7 +27,7 @@ public class BankAccount {
             throw new IllegalArgumentException("Daily withdrawal limit must be positive.");
         }
         this.accountNumber = accountNumber;
-        this.accountType = accountType;
+
         this.balanceInCents = balanceInCents;
         this.dailyLimitInCents = dailyLimitInCents;
     }
@@ -42,9 +36,7 @@ public class BankAccount {
         return accountNumber;
     }
 
-    public String getAccountType() {
-        return accountType;
-    }
+    public abstract String getAccountType();
 
     public long getBalanceInCents() {
         return balanceInCents;
@@ -90,7 +82,7 @@ public class BankAccount {
         return true;
     }
 
-    public boolean withdraw(Customer requester, long amountInCents) {
+    public final boolean withdraw(Customer requester, long amountInCents) {
         // Compare customer objects. Two people can have the same name.
         if (requester != owner) {
             return false;
@@ -99,7 +91,7 @@ public class BankAccount {
             return false;
         }
         long feeInCents = calculateWithdrawalFee(amountInCents);
-        if (amountInCents > balanceInCents - feeInCents) {
+        if (feeInCents < 0 || amountInCents > balanceInCents - feeInCents) {
             return false;
         }
 
@@ -116,11 +108,13 @@ public class BankAccount {
         return true;
     }
 
-    private long calculateWithdrawalFee(long amountInCents) {
-        // Practice rule: charge $5 for withdrawals above $500.
-        if (amountInCents > 50_000) {
-            return 500;
-        }
-        return 0;
+    protected abstract long calculateWithdrawalFee(long amountInCents);
+
+    // Estimate one year of simple interest without changing the balance.
+    public abstract long calculateInterestInCents();
+
+    protected final long annualInterestAtPercent(int percent) {
+        // Split before multiplying to avoid overflow. Discard fractional cents.
+        return (balanceInCents / 100) * percent + (balanceInCents % 100) * percent / 100;
     }
 }
